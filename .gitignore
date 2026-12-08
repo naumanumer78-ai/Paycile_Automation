@@ -1,0 +1,28 @@
+
+# Playwright
+node_modules/
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
+# Saved login sessions (contain session tokens) - written by global-setup.ts and fixtures/*/auth.ts
+/.auth/*.json
+
+# Allure reports
+/allure-results/
+/allure-report/
+
+# Everything else under .auth (screenshots from login debugging)
+/.auth/
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# OS / editor noise
+Thumbs.db
+.DS_Store
+~$*.xlsx
+
+# Secrets (template is .env.example)
+.env
