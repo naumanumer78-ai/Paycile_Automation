@@ -71,7 +71,7 @@ Login tests use the plain `page` fixture — no shared session or `storageState`
 | **Type** | Functional / Happy Path |
 
 **Pre-conditions:**
-- Valid credentials set in `config.superadminCredentials`: email (`nauman@paycile.com`), password (from `TEST_ACCOUNT_PASSWORD` in `.env`)
+- Valid credentials set in `config.superadminCredentials`: email (`nauman@paycile.com`), password (`DarkSaber@2029`)
 - The account exists and is active in Microsoft Entra CIAM
 
 **Testing Steps:**
@@ -82,7 +82,7 @@ Login tests use the plain `page` fixture — no shared session or `storageState`
 5. Enter the valid email (`nauman@paycile.com`) in the Email address field
 6. Click "Next"
 7. Wait 3 seconds
-8. Enter the valid password (from `TEST_ACCOUNT_PASSWORD` in `.env`) in the Password field
+8. Enter the valid password (`DarkSaber@2029`) in the Password field
 9. Click "Sign in"
 10. Wait 4 seconds
 11. Click "No" on the "Stay signed in?" prompt

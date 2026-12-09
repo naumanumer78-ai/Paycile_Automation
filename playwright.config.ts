@@ -29,6 +29,10 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
     trace: 'on-first-retry',
+    // Some local networks (antivirus / firewall HTTPS inspection) reset Chromium's HTTP/2
+    // connections with net::ERR_CONNECTION_RESET on every site, so HTTP/2 is off by default.
+    // HTTP/1.1 works everywhere; set PW_DISABLE_HTTP2=0 to turn HTTP/2 back on.
+    launchOptions: { args: process.env.PW_DISABLE_HTTP2 === '0' ? [] : ['--disable-http2'] },
   },
 
   projects: [

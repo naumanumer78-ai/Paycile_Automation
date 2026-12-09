@@ -17,7 +17,10 @@ async function globalSetup() {
     console.log('Global setup: no client project in this run — skipping customer-portal login');
     return;
   }
-  const browser = await chromium.launch({ headless: true });
+  const browser = await chromium.launch({
+    headless: true,
+    args: process.env.PW_DISABLE_HTTP2 === '0' ? [] : ['--disable-http2'], // see playwright.config.ts
+  });
   const context = await browser.newContext();
   const page = await context.newPage();
 

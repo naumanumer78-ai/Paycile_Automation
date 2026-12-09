@@ -117,14 +117,14 @@ Signup tests do **not** use the `sharedPage` auth fixture — each test uses a p
 | **Type** | Functional / Input Validation |
 
 **Pre-conditions:**
-- Valid credentials set in `config.credentials`: email (`testsophia@testemail.com`), password (from `TEST_ACCOUNT_PASSWORD` in `.env`)
+- Valid credentials set in `config.credentials`: email (`testsophia@testemail.com`), password (`DarkSaber@2029`)
 
 **Testing Steps:**
 1. Navigate to `https://customerportal.dev.paycile.com/signup`
 2. Wait 2 seconds for the page to load
 3. Enter the valid email in the Email field
 4. Wait 1 second
-5. Enter the valid password (from `TEST_ACCOUNT_PASSWORD` in `.env`) in the Password field
+5. Enter the valid password (`DarkSaber@2029`) in the Password field
 
 **Expected Result:**
 - The browser URL still contains `customerportal.dev.paycile.com`

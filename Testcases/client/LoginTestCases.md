@@ -65,7 +65,7 @@ Login tests use the plain `page` fixture — no shared session or `storageState`
 | **Type** | Functional / Happy Path |
 
 **Pre-conditions:**
-- Valid credentials set in `config.credentials`: email (`testsophia@testemail.com`), password (from `TEST_ACCOUNT_PASSWORD` in `.env`)
+- Valid credentials set in `config.credentials`: email (`testsophia@testemail.com`), password (`DarkSaber@2029`)
 - The account exists and is active in the Customer Portal
 
 **Testing Steps:**
@@ -74,7 +74,7 @@ Login tests use the plain `page` fixture — no shared session or `storageState`
 3. Click the "Login" button to open the login modal
 4. Wait 2 seconds for the modal to appear
 5. Enter the valid email (`testsophia@testemail.com`) in the email field
-6. Enter the valid password (from `TEST_ACCOUNT_PASSWORD` in `.env`) in the password field
+6. Enter the valid password (`DarkSaber@2029`) in the password field
 7. Click the "Sign In" submit button
 8. Wait 4 seconds for the redirect
 

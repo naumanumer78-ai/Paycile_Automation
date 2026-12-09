@@ -1,23 +1,12 @@
-import * as fs from 'fs';
-import * as path from 'path';
-
-// Secrets live in a git-ignored .env next to this file (copy .env.example). In CI they come
-// from repository secrets as environment variables instead.
-const envFile = path.join(__dirname, '.env');
-if (fs.existsSync(envFile)) process.loadEnvFile(envFile);
-
 // Every test account created for this project uses the same password.
-const TEST_ACCOUNT_PASSWORD = process.env.TEST_ACCOUNT_PASSWORD ?? '';
-if (!TEST_ACCOUNT_PASSWORD) {
-  console.warn('TEST_ACCOUNT_PASSWORD is not set: copy .env.example to .env and fill it in. Logins will fail.');
-}
+const TEST_ACCOUNT_PASSWORD = 'DarkSaber@2029';
 
 const config = {
   customerPortalUrl: 'https://customerportal.dev.paycile.com',
   superadminPortalUrl: 'https://partnerportal.dev.paycile.com/',
   credentials: {
     validEmail: 'TestCustomer@yopmail.com',
-    validPassword: TEST_ACCOUNT_PASSWORD,
+    validPassword: 'DarkSaber@2029',
     invalidEmail: 'notregistered@invalid.com',
     invalidPassword: 'WrongPassword@123',
     emptyEmail: '',
