@@ -2,6 +2,7 @@
 
 <!-- run-status:start -->
 > **Run status (2026-11-12, dev; PSAS004 and PSAS025 fixed and re-run 2026-11-13):** ✅ Automated: 32
+> - **2026-12-15:** PSAS022 updated. Suggested Unit Price now blocks the minus sign itself: typing "-5" leaves "5" and ArrowDown stops at 0, so its "Must be 0 or greater" can't be reached. The test checks that block, and checks the error on a negative Minimum Quantity (the quantity fields still accept negatives). Unit Price is optional, so a blank price still submits.
 <!-- run-status:end -->
 
 ## Test Suite Information
@@ -106,7 +107,7 @@ Last run 2026-10-29: 32/32 as expected (31 passed, 1 known bug failed as expecte
 | ✅ Automated | PSAS019 | Catalog required | Click Assign Service with nothing picked | "A catalog service is required.", form stays, no request |
 | ✅ Automated | PSAS020 | Billing type from catalog | Pick APPLICATION_FEE | Billing Type switches to "One-Time" |
 | ✅ Automated | PSAS021 | Max lengths and counters | Check maxlength, type text | Display Name 100, Description 500, Unit of Measure 50; counters "0/100" → "10/100", "4/50"; typing 120 chars keeps 100 |
-| ✅ Automated | PSAS022 | Negative price | Pick service, price -5, submit | "Must be 0 or greater", no request |
+| ✅ Automated | PSAS022 | Negative price / quantity | Pick service; type -5 in Suggested Unit Price; ArrowDown from 0; Minimum Quantity -5, submit | Price shows "5" (minus blocked) and stays 0 on ArrowDown; Minimum Quantity shows "Must be 0 or greater"; no request *(changed 2026-12-15; before, price -5 showed the error)* |
 | ✅ Automated | PSAS023 | Assign (mocked) | Pick APPLICATION_FEE, fill all fields, submit | Toast "Service assigned to account.", form closes; one POST to `/accounts/{id}/services` with displayName, description, billingType "OneTime", unitOfMeasure, price 12.5, min 1, max 3 and a numeric serviceDefinitionId |
 | ✅ Automated | PSAS024 | Cancel | Pick service, Cancel | Form closes, table back, no request |
 | ✅ Automated | PSAS025 | Min > Max rejected (real POST, Automation QA Org › def) | Pick APPLICATION_FEE, price 5, min 10, max 2, submit | Server rejects the POST; toast "MinimumQuantity cannot exceed MaximumQuantity."; form stays open |

@@ -38,12 +38,13 @@ export class OrganizationHierarchyLocators {
   static readonly nameField = '[formcontrolname="name"]';
   static readonly codeField = '[formcontrolname="code"]';
   static readonly levelLabelField = '[formcontrolname="levelName"]';
-  // "Deluxe Disbursement (Income DDA)" block - Income accounts only, all three required (2026-11-18)
+  // "Deluxe Disbursement (Income DDA)" block - Income accounts only. Since 2026-12-15 it is one required
+  // funding-account picker (loaded from GET system/merchant-disbursements) instead of three text fields.
   static readonly disbursementHeading = 'Deluxe Disbursement (Income DDA)';
-  static readonly disbursementIdField = '[formcontrolname="disbursementId"]';
-  static readonly disbursementTypeIdField = '[formcontrolname="disbursementTypeId"]';
-  static readonly disbursementDescriptionField = '[formcontrolname="disbursementDescription"]';
-  static readonly disbursementRequiredErrors = ['Disbursement ID is required.', 'Type ID is required.', 'Description is required.'];
+  static readonly disbursementAccountPicker = '#incomeDisbursementAccount';
+  static readonly disbursementAccountLabel = 'Disbursement Account *';
+  static readonly disbursementPlaceholder = 'Select a funding account';
+  static readonly disbursementRequiredError = 'Select a funding account.';
   static readonly createAccountButton = 'Create Account';
   static readonly saveChangesButton = 'Save Changes';
   static readonly cancelButton = 'Cancel';

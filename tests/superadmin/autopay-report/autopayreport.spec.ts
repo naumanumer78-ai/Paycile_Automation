@@ -122,8 +122,10 @@ test('PSAR002 - Verify that the report opens on today, highlighted, with "All ou
   await expect(page.quickRange('Today')).toHaveClass(/btn-primary/);
   await expect(sharedPage.locator(`label[for="${L.startDate.slice(1)}"]`)).toHaveText('Start Date*');
   await expect(sharedPage.locator(`label[for="${L.endDate.slice(1)}"]`)).toHaveText('End Date*');
-  expect((await page.outcomeSelect().locator('option').allTextContents()).map(t => t.trim())).toEqual(L.outcomeOptions);
-  await expect(page.outcomeSelect().locator('option:checked')).toHaveText('All outcomes');
+  // Outcome is a dropdown (toggle button + menu) since 2026-12-15.
+  expect(await page.getOutcomeOptions()).toEqual(L.outcomeOptions);
+  await expect(page.outcomeSelect()).toHaveText('All outcomes');
+  await expect(page.outcomeMenuItems().and(sharedPage.locator('.active'))).toHaveText('All outcomes');
   await expect(page.searchInput()).toBeVisible();
   // No Outcome or Search parameter for "All outcomes" and an empty search.
   expect(params(response)).toEqual({ ...fullDays(today, today), Page: '1', PageSize: '10' });
@@ -286,6 +288,9 @@ test('PSAR016 - Verify that choosing an outcome asks the API for it from page 1,
   for (const outcome of OUTCOMES) {
     const response = await page.selectOutcome(outcome);
     expect(params(response), outcome).toMatchObject({ Outcome: outcome, Page: '1' });
+    // The menu closes and the toggle shows the choice.
+    await expect(page.outcomeSelect(), outcome).toHaveText(outcome);
+    await expect(page.outcomeSelect(), outcome).toHaveAttribute('aria-expanded', 'false');
     const expected = ATTEMPTS.filter(a => a.outcome === outcome);
     expect(await page.getRows(), outcome).toEqual(expected.map(toRow));
     // The cards show the API's summary; they don't recount the filtered rows.
@@ -293,6 +298,7 @@ test('PSAR016 - Verify that choosing an outcome asks the API for it from page 1,
   }
   const all = await page.selectOutcome('All outcomes');
   expect(params(all)).not.toHaveProperty('Outcome');
+  await expect(page.outcomeSelect()).toHaveText('All outcomes');
   await expect(page.resultsSummary()).toHaveText(L.resultsSummary(1, 10, ATTEMPTS.length));
 });
 
@@ -332,6 +338,8 @@ test('PSAR019 - Verify that outcome and search are kept when the date range chan
   const [start, end] = quickRangeDates('Last Week');
   expect(params(await page.clickQuickRange('Last Week'))).toMatchObject({ ...fullDays(start, end), Outcome: 'Failed', Search: 'customer', Page: '1' });
   expect(params(await page.setDateAndWait('start', '2026-09-01'))).toMatchObject({ FromUtc: '2026-09-01T00:00:00.000Z', Outcome: 'Failed', Search: 'customer' });
+  await expect(page.outcomeSelect()).toHaveText('Failed');
+  await expect(page.searchInput()).toHaveValue('customer');
 });
 
 // ── Detail modal ─────────────────────────────────────────────────────────────

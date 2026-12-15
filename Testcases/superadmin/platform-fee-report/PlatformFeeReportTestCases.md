@@ -2,6 +2,7 @@
 
 <!-- run-status:start -->
 > **Run status (2026-11-18, dev):** ✅ Automated: 20 · 🐞 Bug: 3
+> - **2026-12-15:** PSFR006 (and PSFR004/PSFR011) fixed: they timed out when the Start Date change landed while the page was still busy after opening and was ignored. `loadRange()` now clears and re-enters each date until its reload happens (12/12 on repeat). PSFR024 passed unexpectedly in one full run that day but failed as expected (bug reproduced) in the next, so the bug is intermittent, not fixed; it stays a known bug.
 > - **2026-12-04:** GO and Auto Refresh were removed from the page; changing a date reloads the report by itself. PSFR002, PSFR004–006 and PSFR011 updated; PSFR022 retired. New known bug PSFR024.
 > - **2026-12-01:** PSFR010: the cards show "-" placeholders until the (empty) report is applied; the test now polls the cards.
 > - PSFR014: fixed 2026-11-18 — the rows sort correctly; the icon check moved to the new PSFR023, a known bug (icons stay on the neutral "sort" icon)

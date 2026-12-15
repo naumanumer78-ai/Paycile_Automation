@@ -16,6 +16,10 @@ node_modules/
 # Everything else under .auth (screenshots from login debugging)
 /.auth/
 
+# Local config (environment URLs, credentials, headless/headed setting)
+/config.ts
+/playwright.config.ts
+
 # Local Claude Code settings
 .claude/settings.local.json
 

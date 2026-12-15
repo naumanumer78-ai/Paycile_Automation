@@ -14,8 +14,12 @@ export class OrganizationConfigurationPage extends CommonSteps {
     await this.waitForTime(3000);
   }
 
+  // The heading appears twice: the breadcrumb page title and the card title (since 2026-12-15).
   async verifyPageHeadingVisible() {
-    await this.waitForHeading(OrganizationConfigurationLocators.pageHeading);
+    for (const area of ['app-breadcrumb', 'app-yardi-tenant-configuration']) {
+      await expect(this.page.locator(area).getByRole('heading', { name: OrganizationConfigurationLocators.pageHeading }), area)
+        .toBeVisible({ timeout: this.timeout_large });
+    }
   }
 
   async verifyTableColumnHeadersVisible() {

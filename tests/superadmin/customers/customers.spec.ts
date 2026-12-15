@@ -670,12 +670,14 @@ test('PSCU043 - Verify that the Invoices tab lists the customer\'s invoices from
   ]), r => r[0]));
 });
 
-test('PSCU044 - Verify that invoice menus depend on payment status (Record payment unless paid, View payments once paid)', { tag: ['@regression'] }, async ({ sharedPage }) => {
+// Since 2026-12-15 "Void invoice" is offered only while no payment has been applied (Unpaid); a
+// Partially Paid or Paid invoice can't be voided from the menu.
+test('PSCU044 - Verify that invoice menus depend on payment status (Record payment unless paid, View payments once paid, Void only while unpaid)', { tag: ['@regression'] }, async ({ sharedPage }) => {
   const { page, invoices } = await openInvoices(sharedPage);
   for (const status of ['Unpaid', 'PartiallyPaid', 'Paid']) {
     const inv = invoices.find(i => i.paymentStatus === status);
     if (!inv) continue;
-    const expected = ['Download PDF', 'Email invoice', ...(status !== 'Paid' ? ['Record payment'] : []), ...(status !== 'Unpaid' ? ['View payments'] : []), 'Void invoice'];
+    const expected = ['Download PDF', 'Email invoice', ...(status !== 'Paid' ? ['Record payment'] : []), ...(status !== 'Unpaid' ? ['View payments'] : []), ...(status === 'Unpaid' ? ['Void invoice'] : [])];
     expect(await page.openRowMenu(page.rowWith(inv.invoiceNumber)), status).toEqual(expected);
     await sharedPage.keyboard.press('Escape');
   }
@@ -719,19 +721,21 @@ test('PSCU048 - Verify that Email invoice posts /invoices/{id}/send and shows "I
 
 test('PSCU049 - Verify that Void invoice confirms, Cancel sends nothing, and Void Invoice sends PATCH /void (mocked)', { tag: ['@regression'] }, async ({ sharedPage }) => {
   const { page, invoices } = await openInvoices(sharedPage);
-  const inv = invoices[0];
+  // Only an Unpaid invoice offers Void (PSCU044).
+  const inv = invoices.find(i => i.paymentStatus === 'Unpaid');
+  test.skip(!inv, 'No unpaid invoice to void');
   const writes = await page.interceptWrites();
-  await page.rowAction(page.rowWith(inv.invoiceNumber), 'Void invoice');
+  await page.rowAction(page.rowWith(inv!.invoiceNumber), 'Void invoice');
   await expect(page.modal()).toContainText(L.voidTitle);
-  await expect(page.modal()).toContainText(L.voidText(inv.invoiceNumber));
+  await expect(page.modal()).toContainText(L.voidText(inv!.invoiceNumber));
   await page.modal().getByRole('button', { name: 'Cancel' }).click();
   expect(writes).toHaveLength(0);
 
-  await page.rowAction(page.rowWith(inv.invoiceNumber), 'Void invoice');
+  await page.rowAction(page.rowWith(inv!.invoiceNumber), 'Void invoice');
   await page.modal().getByRole('button', { name: L.voidTitle }).click();
   await expect.poll(() => writes.length).toBe(1);
   expect(writes[0].method()).toBe('PATCH');
-  expect(new URL(writes[0].url()).pathname).toMatch(new RegExp(`/invoices/${inv.invoiceId}/void$`));
+  expect(new URL(writes[0].url()).pathname).toMatch(new RegExp(`/invoices/${inv!.invoiceId}/void$`));
 });
 
 test('PSCU050 - Verify that Record payment opens "Pay Invoice" with the invoice lines, totals and the balance prefilled', { tag: ['@regression'] }, async ({ sharedPage }) => {

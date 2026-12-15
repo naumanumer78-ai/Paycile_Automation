@@ -3,6 +3,7 @@
 <!-- run-status:start -->
 > **Run status (2026-11-18, dev):** ✅ Automated: 8 (PSAC011 bug fixed, `test.fail()` removed)
 > - **2026-12-01:** PSAC003/PSAC004: the Support Requests card heading now carries an unread-count badge ("Support Requests 3"); the card title is read without it.
+> - **2026-12-15:** ✅ PSAC011 fixed again in the app: a hard load shows the title and breadcrumb (3 of 3). `test.fail()` removed; it's a normal test again. The same fix covers Organizations PSOR034 and Contract Templates PSCT010.
 > - **2026-12-01:** 🐞 PSAC011 regressed: a hard load of /account-setup leaves the page title empty again (3 of 3 runs). Back to `test.fail()`.
 <!-- run-status:end -->
 
@@ -61,12 +62,12 @@ Last run 2026-10-29 (before the split into separate files): 67/67 as expected ac
 | ✅ Automated | PSAC005–008 | Card navigation | Branding → `/account-setup/branding` "Account Branding" / Branding; Account Information → `/account-setup/account-information`; Announcements → `/account-setup/announcements` titled **"Account Announcements"**; Support Requests → `/account-setup/support-requests`; breadcrumb Home > Account Setup > leaf |
 | ✅ Automated | PSAC009 | Breadcrumb back | "Account Setup" breadcrumb link returns to the hub |
 | ✅ Automated | PSAC010 | Keyboard | Focus a card + Enter opens it |
-| ✅ Automated (bug fixed) | PSAC011 | Hard load | Title and breadcrumb shown after a hard load of `/account-setup`. Was empty on 2026-10-29; passes 2026-11-18, `test.fail()` removed |
+| ✅ Automated (bug fixed) | PSAC011 | Hard load | Title and breadcrumb shown after a hard load of `/account-setup`. Was empty on 2026-10-29; passes 2026-11-18, `test.fail()` removed; regressed 2026-12-01; fixed again 2026-12-15 |
 
 ## Known Bugs
 | ID | Bug | Found |
 |----|-----|-------|
-| ~~PSAC011~~ | ~~Hard load of `/account-setup` leaves the page title and breadcrumb empty~~ — fixed (passes 2026-11-18) | 2026-10-29 |
+| ~~PSAC011~~ | ~~Hard load of `/account-setup` leaves the page title and breadcrumb empty~~ — fixed (passes 2026-11-18), regressed 2026-12-01, fixed again 2026-12-15 | 2026-10-29 |
 
 ## Observations (not filed as bugs)
 - **Title mismatch:** the Announcements page title reads "Account Announcements", but its card reads "Announcements".

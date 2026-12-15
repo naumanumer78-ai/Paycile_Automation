@@ -2,6 +2,7 @@
 
 <!-- run-status:start -->
 > **Run status (2026-11-18, dev):** ✅ Automated: 55 · 🐞 Bug: 9 · 📝 Not automated: 3
+> - **2026-12-15:** PSOH011 updated — the Deluxe Disbursement block is now one required "Disbursement Account" picker instead of three text fields; Create without it shows "Select a funding account." and sends nothing. PSOC001 fixed — "Organization Configuration" now appears twice (page title + card title); both are checked by area.
 > - PSOH011: rewritten 2026-11-18 — Income accounts now require a Deluxe Disbursement block; the test checks its three fields are present and required (no values entered, nothing sent)
 > - PSOH013: fixed 2026-11-18 — expected PUT body now includes `disbursementTypeId/disbursementId/disbursementDescription: null`
 > - PSSC014: fixed 2026-11-18 — only 1 catalog service is left, so ticking it already selects all and "Select all" is gone; the test now uses Select all from 0 selected
@@ -53,7 +54,7 @@ The page was **redesigned** after the July automation pass. A full run on 2026-1
 | ✅ Automated | PSOH008 | Add modal defaults to Container and changes its help text per account type | P2 |
 | ✅ Automated | PSOH009 | Level Label default follows the parent level ("Divisions" under root, "Property" under a Division) | P3 |
 | ✅ Automated | PSOH010 | Cancel closes the Add modal and sends nothing | P2 |
-| ✅ Automated | PSOH011 | An Income account shows the required Deluxe Disbursement fields | P1 |
+| ✅ Automated | PSOH011 | An Income account requires a Deluxe Disbursement account (funding-account picker) | P1 |
 | 🐞 Bug | PSOH012 | Whitespace-only Name should not be submitted on Create | P2 |
 | ✅ Automated | PSOH013 | Edit details opens pre-filled; Save Changes PUTs the edit | P1 |
 | 🐞 Bug | PSOH014 | Whitespace-only Name should not be submitted on Edit | P2 |
@@ -215,14 +216,14 @@ Automated 2026-11-03 against Nauman Umer Property's real account tree. Every wri
 ### ✅ Automated [2026-11-12] PSOH010 — Cancel
 **Expected:** The modal closes and no write is sent.
 
-### ✅ Automated [2026-11-18] PSOH011 — Income account: Deluxe Disbursement fields
+### ✅ Automated [2026-12-15] PSOH011 — Income account: Deluxe Disbursement account required
 **Steps:**
 1. Open Add Account under Commercial and choose Income.
 2. Check the "Deluxe Disbursement (Income DDA)" block.
 3. Fill only Name `PSOH011 Income` and Code `P11`, then click Create Account.
 4. Cancel.
-**Expected:** The block shows Disbursement ID, Type ID and Description. Create Account shows "Disbursement ID is required.", "Type ID is required." and "Description is required.", and nothing is sent. Cancel closes the modal.
-*(Rewritten 2026-11-18: the three fields became required for Income accounts. The old check — a mocked POST with toast "Account created." — needed real Deluxe values, so per the team only the presence of the fields is checked; no values are entered.)*
+**Expected:** The block shows a "Disbursement Account *" picker reading "Select a funding account". Create Account shows "Select a funding account." and nothing is sent. Cancel closes the modal.
+*(Updated 2026-12-15: the three text fields (Disbursement ID / Type ID / Description) were replaced by one funding-account picker (`#incomeDisbursementAccount`, options from `GET /portal/api/v1/system/merchant-disbursements`). The picked account's ID, Type ID and Description are saved together. Nauman Umer Property currently has no funding accounts ("No Deluxe funding accounts are available for this organization." + Refresh), so no account is picked. First rewritten 2026-11-18, when the fields became required.)*
 
 ### 🐞 Bug [2026-11-12] PSOH012 — Whitespace name on Create (known bug)
 **Expected (correct):** nothing is sent. **Actual:** `POST` with `name:""`. Kept as `test.fail()`.

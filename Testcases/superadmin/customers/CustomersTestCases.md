@@ -2,6 +2,7 @@
 
 <!-- run-status:start -->
 > **Run status (2026-11-12, dev):** ✅ Automated: 73 · 🐞 Bug: 4
+> - **2026-12-15:** PSCU044 updated. "Void invoice" is now offered only on Unpaid invoices; Partially Paid and Paid invoices no longer have it (live: 000030 Partially Paid and 000026 Paid). This looks like an intended rule (no voiding once a payment is applied), not a bug. PSCU049 now voids an Unpaid invoice instead of always the first one.
 <!-- run-status:end -->
 
 ## Test Suite Information
@@ -81,7 +82,7 @@ Last run 2026-11-02: 77/77 as expected (73 passed, 4 known bugs failed as expect
   - Table with expandable charges.
   - Generate Invoice is disabled when there are no pending charges.
   - Drafts view.
-  - Menu: Download PDF (`Invoice-<n>.pdf`); Email invoice (`POST /invoices/{id}/send`, no confirmation); Record payment (3-step Pay Invoice modal); View payments (Payments tab filtered to that invoice); Void invoice (confirms, then `PATCH /void`).
+  - Menu: Download PDF (`Invoice-<n>.pdf`); Email invoice (`POST /invoices/{id}/send`, no confirmation); Record payment (3-step Pay Invoice modal); View payments (Payments tab filtered to that invoice); Void invoice (Unpaid invoices only since 2026-12-15; confirms, then `PATCH /void`).
 - **Payments:**
   - Table with expandable allocations.
   - Menu: Download receipt; Email receipt (no confirmation); Refund unapplied credit (modal; `POST /refund-unallocated {amount, idempotencyKey}`); Refund entire payment (confirms, then `PATCH /refund`).
@@ -164,12 +165,12 @@ Last run 2026-11-02: 77/77 as expected (73 passed, 4 known bugs failed as expect
 | Status (2026-11-12) | ID | Title | Expected |
 | --- | --- | --- | --- |
 | ✅ Automated | PSCU043 | Invoices table | Columns; rows = number, invoice date, due date, subtotal, paid, status, payment |
-| ✅ Automated | PSCU044 | Invoice menus | Download PDF, Email invoice, [Record payment unless Paid], [View payments unless Unpaid], Void invoice |
+| ✅ Automated | PSCU044 | Invoice menus | Download PDF, Email invoice, [Record payment unless Paid], [View payments unless Unpaid], [Void invoice only when Unpaid — since 2026-12-15] |
 | ✅ Automated | PSCU045 | Generate / Drafts | Generate Invoice disabled with no pending charges; Drafts → "No draft invoices for this customer." |
 | ✅ Automated | PSCU046 | Expand | One row per charge, descriptions, "Invoice Total $X" |
 | ✅ Automated | PSCU047 | Download PDF | `Invoice-<number>.pdf` |
 | ✅ Automated | PSCU048 | Email invoice (mocked) | POST `/invoices/{id}/send`; toast "Invoice emailed to customer." |
-| ✅ Automated | PSCU049 | Void (mocked) | "Void <n>? This cannot be undone."; Cancel sends nothing; Void Invoice → PATCH `/invoices/{id}/void` |
+| ✅ Automated | PSCU049 | Void (mocked) | On an Unpaid invoice: "Void <n>? This cannot be undone."; Cancel sends nothing; Void Invoice → PATCH `/invoices/{id}/void` |
 | ✅ Automated | PSCU050 | Pay Invoice step 1 | Title, 3 steps, invoice # and due date, charge lines, Invoice Total / Outstanding Balance, amount prefilled with the balance |
 | ✅ Automated | PSCU051 | Pay Invoice validation | Empty amount → "Enter an amount greater than zero."; step 2 shows Manual (test), Card / ACH via Gateway, Platform Fees; nothing sent |
 | ✅ Automated | PSCU052 | View payments | Payments tab, "Showing payments applied to invoice <n>"; Clear filter removes it |

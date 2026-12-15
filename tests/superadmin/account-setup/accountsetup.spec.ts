@@ -71,11 +71,10 @@ test('PSAC010 - Verify that a setup card can be opened with the keyboard (Enter)
   await sharedPage.waitForURL(`**${ACCOUNT_INFO.url}`);
 });
 
-// BUG (regressed 2026-12-01): a hard load of /account-setup leaves the page title (and breadcrumb)
-// empty - 3 of 3 runs. It was first seen 2026-10-29, fixed by 2026-11-18, and is back.
-// Same family as Organizations PSOR034. Remove test.fail once it passes again.
+// Was a bug: a hard load of /account-setup left the page title (and breadcrumb) empty. First seen
+// 2026-10-29, fixed by 2026-11-18, regressed 2026-12-01, fixed again by 2026-12-15 (3/3 hard loads,
+// same fix as Organizations PSOR034 / Contract Templates PSCT010). If it fails again, it has regressed.
 test('PSAC011 - Verify that a hard load of /account-setup shows the page title and breadcrumb', { tag: ['@regression'] }, async ({ sharedPage }) => {
-  test.fail(true, 'BUG (regressed 2026-12-01): hard load of /account-setup leaves the page title empty');
   const page = new AccountSetupPage(sharedPage);
   await new SuperAdminDashboardPage(sharedPage).switchToOrganization(ORG);
   await page.openByUrl(L.pageUrl);

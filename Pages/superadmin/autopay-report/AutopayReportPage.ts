@@ -140,13 +140,23 @@ export class AutopayReportPage extends CommonSteps {
     return (await this.page.locator(L.dateError).allInnerTexts()).map(t => t.trim()).filter(Boolean);
   }
 
+  // The dropdown's toggle button; its text is the chosen outcome.
   outcomeSelect(): Locator {
     return this.page.locator(L.outcomeSelect);
   }
 
+  outcomeMenuItems(): Locator {
+    return this.page.locator(L.outcomeMenuItem);
+  }
+
+  async getOutcomeOptions(): Promise<string[]> {
+    return (await this.outcomeMenuItems().allTextContents()).map(t => t.trim());
+  }
+
   async selectOutcome(label: string): Promise<Response> {
     const response = this.waitForReport();
-    await this.outcomeSelect().selectOption({ label });
+    await this.outcomeSelect().click();
+    await this.outcomeMenuItems().filter({ hasText: new RegExp(`^\\s*${label}\\s*$`) }).click();
     const r = await response;
     await this.waitForLoaded();
     return r;

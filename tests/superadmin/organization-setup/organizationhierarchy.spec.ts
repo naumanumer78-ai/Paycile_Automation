@@ -137,25 +137,25 @@ test('PSOH010 - Verify that Cancel closes the Add modal without creating an acco
   expect(writes).toHaveLength(0);
 });
 
-// Since 2026-11-18 an Income account shows a "Deluxe Disbursement (Income DDA)" block with three
-// required fields. Only their presence is checked - no disbursement values are entered.
-test('PSOH011 - Verify that an Income account shows the required Deluxe Disbursement fields', { tag: ['@regression'] }, async ({ sharedPage }) => {
+// An Income account shows a "Deluxe Disbursement (Income DDA)" block. Since 2026-12-15 it is a single
+// required "Disbursement Account" picker (the Deluxe split-funding account; its ID, Type ID and
+// Description are saved together) instead of three text fields. No account is picked.
+test('PSOH011 - Verify that an Income account requires a Deluxe Disbursement account', { tag: ['@regression'] }, async ({ sharedPage }) => {
   const hierarchyPage = await openPage(sharedPage);
   const writes = await hierarchyPage.interceptAccountWrites();
   await hierarchyPage.openAddModal(DIVISION);
   await hierarchyPage.selectAccountType('Income');
   const dialog = hierarchyPage.dialog();
   await expect(dialog.getByText(L.disbursementHeading, { exact: true })).toBeVisible();
-  for (const field of [L.disbursementIdField, L.disbursementTypeIdField, L.disbursementDescriptionField]) {
-    await expect(dialog.locator(field), field).toBeVisible();
-  }
+  const picker = dialog.locator(L.disbursementAccountPicker);
+  await expect(picker).toBeVisible();
+  await expect(picker).toHaveAccessibleName(L.disbursementAccountLabel);
+  await expect(picker).toHaveText(L.disbursementPlaceholder);
 
-  // Name + Code alone are not enough: each disbursement field reports "is required" and nothing is sent.
+  // Name + Code alone are not enough: the picker reports "Select a funding account." and nothing is sent.
   await hierarchyPage.fillAccountForm({ name: 'PSOH011 Income', code: 'P11' });
   await hierarchyPage.clickDialogButton(L.createAccountButton);
-  for (const error of L.disbursementRequiredErrors) {
-    await expect(dialog.getByText(error, { exact: true })).toBeVisible();
-  }
+  await expect(dialog.getByText(L.disbursementRequiredError, { exact: true })).toBeVisible();
   expect(writes).toHaveLength(0);
   await hierarchyPage.clickDialogButton(L.cancelButton);
   await hierarchyPage.verifyDialogClosed();

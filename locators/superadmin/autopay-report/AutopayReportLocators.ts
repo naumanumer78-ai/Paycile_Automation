@@ -19,7 +19,9 @@ export class AutopayReportLocators {
   static readonly dateError = '.date-filter-field__error';
   static readonly startRequiredError = 'Start Date is required';
   static readonly endRequiredError = 'End Date is required';
+  // Since 2026-12-15 Outcome is a dropdown (toggle button + menu of buttons), no longer a native <select>.
   static readonly outcomeSelect = '#autopayOutcome';
+  static readonly outcomeMenuItem = '.outcome-menu .dropdown-item';
   static readonly outcomeOptions = ['All outcomes', 'Succeeded', 'Failed', 'Skipped', 'Disabled'];
 
   // ── Summary cards (label -> API summary field) ───────────────────────────

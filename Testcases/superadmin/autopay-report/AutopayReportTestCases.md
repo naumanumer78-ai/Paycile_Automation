@@ -1,7 +1,8 @@
 # Super Admin — Autopay Report Test Cases
 
 <!-- run-status:start -->
-> **Run status (2026-11-12, dev):** ✅ Automated: 23 · 🐞 Bug: 2
+> **Run status (2026-12-15, dev):** ✅ Automated: 23 · 🐞 Bug: 2 (25/25 as expected)
+> - **2026-12-15:** PSAR002 / PSAR016 / PSAR019 fixed. Outcome is no longer a native `<select>`: it's a dropdown (toggle button `#autopayOutcome` + menu `.outcome-menu .dropdown-item`, chosen item `.active`). Options, request parameters and behavior are unchanged, so this is a UI change, not a bug. PSAR016 now also checks the menu closes and the toggle shows the choice; PSAR019 checks the toggle and search box keep their values.
 <!-- run-status:end -->
 
 ## Test Suite Information
@@ -40,7 +41,7 @@
   - Each date limits the other in the calendar (`min` / `max`).
   - An empty date shows "Start Date is required" / "End Date is required", sends nothing and disables Outcome.
   - Requests ask for full UTC days: `<start>T00:00:00.000Z` to `<end>T23:59:59.999Z`. Opens on today.
-- **Outcome:** select `#autopayOutcome` with All outcomes / Succeeded / Failed / Skipped / Disabled. It is sent as `Outcome=` ("All outcomes" sends none) and goes back to page 1.
+- **Outcome:** dropdown since 2026-12-15 (toggle button `#autopayOutcome` showing the choice, menu items `.outcome-menu .dropdown-item`; was a native select) with All outcomes / Succeeded / Failed / Skipped / Disabled. It is sent as `Outcome=` ("All outcomes" sends none) and goes back to page 1.
 - **Cards:** Autopay Enabled, Succeeded, Failed, Skipped, Disabled and Success Amount.
   - Taken straight from the API's `summary`, not counted from the rows. They show "-" while loading.
   - Colours: Autopay Enabled blue, Succeeded and Success Amount green, Failed red.
@@ -75,7 +76,7 @@
 | Status (2026-11-12) | ID | Title | Expected |
 | --- | --- | --- | --- |
 | ✅ Automated | PSAR001 | Route and header | Sidebar link → `/reports/autopay`; title and breadcrumb Home > Autopay Report |
-| ✅ Automated | PSAR002 | Opening state | Start = End = today; Today highlighted; labels "Start Date*" / "End Date*"; Outcome options listed, "All outcomes" selected; request is exactly today's full UTC day, `Page=1&PageSize=10`, no Outcome / Search |
+| ✅ Automated | PSAR002 | Opening state | Start = End = today; Today highlighted; labels "Start Date*" / "End Date*"; Outcome dropdown lists its options, toggle shows "All outcomes" and that item is active; request is exactly today's full UTC day, `Page=1&PageSize=10`, no Outcome / Search |
 | ✅ Automated | PSAR003 | Quick ranges | Each fills the expected dates (weeks Sun–Sat), requests that full UTC range and is the only one highlighted |
 | ✅ Automated | PSAR004 | Manual date | Changing Start reloads at once with the new range; no quick range highlighted; End `min` / Start `max` follow the other date |
 | ✅ Automated | PSAR005 | Cleared date | Clearing Start, then End: "<Date> is required", no request, Outcome disabled; a quick range re-enables it |
@@ -101,10 +102,10 @@
 ### Outcome and search (mocked)
 | Status (2026-11-12) | ID | Title | Expected |
 | --- | --- | --- | --- |
-| ✅ Automated | PSAR016 | Outcome filter | From page 2, each outcome requests `Outcome=<value>&Page=1` and lists only those; cards still show the API summary; "All outcomes" drops the parameter |
+| ✅ Automated | PSAR016 | Outcome filter | From page 2, each outcome requests `Outcome=<value>&Page=1` and lists only those; the menu closes and the toggle shows the choice; cards still show the API summary; "All outcomes" drops the parameter |
 | ✅ Automated | PSAR017 | Search | From page 2, typing sends one request `Search=<term>&Page=1`; spaces are trimmed; "Clear search" appears, empties the box and reloads without Search |
 | ✅ Automated | PSAR018 | No match | "No auto-pay matches the selected filters."; no rows |
-| ✅ Automated | PSAR019 | Filters kept | After Outcome = Failed and a search, a quick range and a typed date both keep `Outcome` and `Search` |
+| ✅ Automated | PSAR019 | Filters kept | After Outcome = Failed and a search, a quick range and a typed date both keep `Outcome` and `Search`, and the toggle / search box still show them |
 
 ### Detail modal (mocked)
 | Status (2026-11-12) | ID | Title | Expected |

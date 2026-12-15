@@ -1,7 +1,8 @@
 # Super Admin — Organizations Test Cases
 
 <!-- run-status:start -->
-> **Run status (2026-12-01, dev):** ✅ 34 passed · 🐞 1 known bug (PSOR004) · ⚠️ 1 bug not reproduced (PSOR034)
+> **Run status (2026-12-01, dev):** ✅ 34 passed · 🐞 1 known bug (PSOR004)
+> - **2026-12-15:** ✅ PSOR034 bug fixed in the app: a hard load of /tenants shows the heading and breadcrumb (3 of 3). `test.fail()` removed; it's a normal test now. The same fix covers Account Setup PSAC011 and Contract Templates PSCT010.
 > - **Redesign 2026-12-01:** status badge "Enabled" → "Active"; "Disable" → "Deactivate" with a confirm dialog and a required reason; 15 industry types (labels ≠ posted values); new required Organization Type (Merchant / ISO — ISO hides Industry Type and posts "Other"); Primary Email now required; Active checkbox removed. PSOR001, 004, 006, 007, 018, 023, 024, 025, 028, 033 updated; PSOR035 added.
 > - **PSOR004 🐞 (2026-12-01):** deactivated organizations are counted in Total / Disabled but are not listed, so they can't be reached to reactivate (dev: "smoke ISO Testing 1", ID 45).
 > - PSOR024: fixed 2026-11-18 — Industry Type now offers Propane / Property / Other
@@ -24,8 +25,8 @@
 
 | Status | Count | IDs |
 |--------|-------|-----|
-| ✅ Automated (passing) | 33 | PSOR001–PSOR003, PSOR005–PSOR033, PSOR035 |
-| 🐞 Automated as known bug (`test.fail`) | 2 | PSOR004 (since 2026-12-01), PSOR034 |
+| ✅ Automated (passing) | 34 | PSOR001–PSOR003, PSOR005–PSOR035 |
+| 🐞 Automated as known bug (`test.fail`) | 1 | PSOR004 (since 2026-12-01) |
 
 Last run 2026-10-28: 34/34 as expected (32 passed, 2 known bugs failed as expected).
 
@@ -256,10 +257,10 @@ Last run 2026-10-28: 34/34 as expected (32 passed, 2 known bugs failed as expect
   - POST `/tenants/brandings` follows for the returned organizationId.
   - The toast "Organization created successfully." appears and the page returns to `/tenants`.
 
-### ⚠️ Bug not reproduced [2026-11-12] PSOR034 — Heading and breadcrumb on direct load 🐞
+### ✅ Automated (bug fixed) [2026-12-15] PSOR034 — Heading and breadcrumb on direct load
 - **Priority:** P3 · **Steps:** Hard-load `/tenants` (refresh or pasted link).
 - **Expected:** Heading "Organizations" and the breadcrumb render.
-- **Actual:** The table loads, but the heading `<h4>` and breadcrumb are empty. They only fill in after in-app navigation. **Known bug, automated as `test.fail()`.**
+- **History:** Until 2026-12-01 the table loaded but the heading `<h4>` and breadcrumb stayed empty until in-app navigation (known bug, `test.fail()`). Fixed in the app by 2026-12-15 (3 of 3 hard loads); `test.fail()` removed.
 
 ### ✅ Automated [2026-12-01] PSOR035 — ISO organization type hides Industry Type (mocked)
 - **Priority:** P1 · **Steps:** On the Add form, pick an industry, switch Organization Type to ISO, back to Merchant, then ISO again, and click Create Organization.
@@ -277,7 +278,7 @@ Last run 2026-10-28: 34/34 as expected (32 passed, 2 known bugs failed as expect
 | 1 | ~~Incomplete phone number accepted on create/edit~~ — fixed (passes since 2026-11-12) | Medium | PSOR031 |
 | 2 | ~~Disable organization applies instantly with no confirmation~~ — fixed 2026-12-01: Deactivate now has a confirmation with a required reason | Medium (UX/risk) | PSOR023 |
 | 7 | Deactivated organizations are counted in the stat cards but not listed; nothing on the page reaches them to reactivate (2026-12-01) | Medium | PSOR004 |
-| 3 | Heading and breadcrumb blank on direct load of `/tenants` | Low | PSOR034 |
+| 3 | ~~Heading and breadcrumb blank on direct load of `/tenants`~~ — fixed 2026-12-15 | Low | PSOR034 |
 | 4 | Export is still an unimplemented stub | Low | PSOR012 |
 | 5 | Hard `goto` never fires the `load` event within 30 s, so `domcontentloaded` is used | Test infra | Page object |
 | 6 | Mocked create showed "Error loading organization details" after success, because the mocked ID doesn't exist (mock artefact, not a bug) | — | PSOR033 |

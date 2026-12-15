@@ -1,7 +1,8 @@
 # Super Admin — Contract Templates Test Cases
 
 <!-- run-status:start -->
-> **Run status (2026-11-12, dev):** ✅ Automated: 45 · 🐞 Bug: 2
+> **Run status (2026-11-12, dev):** ✅ Automated: 46 · 🐞 Bug: 1
+> - **2026-12-15:** PSCT010 bug fixed in the app — a hard load now shows the page title (3/3); `test.fail` removed, now a normal ✅ test. (The same fix makes PSOR034 / PSAC011 pass unexpectedly.) PSCT029 updated — Unit Price now blocks the minus sign itself (typing "-5" leaves "5", ArrowDown stops at 0), so "Unit price cannot be negative." can no longer appear; the test checks the block instead. Quantity still accepts -1 and shows its error.
 > - **2026-12-01:** Add/Edit form: the Account field is now an ngbDropdown (button#accountId + dropdown items), not a `<select>` (PSCT021, PSCT022, PSCT024). The list page Account filter is still a `<select>`.
 > - **2026-12-01:** PSCT012: the lines table header is polled (it renders after the detail loads).
 > - PSCT001: ✅ Automated (flaky) — flaky: failed in the full run (TimeoutError: locator.waitFor: Timeout 75000ms exceeded.), passed on re-run
@@ -29,8 +30,8 @@
 
 | Status | Count | IDs |
 |--------|-------|-----|
-| ✅ Automated (passing) | 45 | PSCT001–PSCT009, PSCT011–PSCT025, PSCT027–PSCT047 |
-| 🐞 Automated as known bug (`test.fail`) | 2 | PSCT010, PSCT026 |
+| ✅ Automated (passing) | 46 | PSCT001–PSCT025, PSCT027–PSCT047 |
+| 🐞 Automated as known bug (`test.fail`) | 1 | PSCT026 |
 
 Last run 2026-11-02: 47/47 as expected (45 passed, 2 known bugs failed as expected).
 
@@ -112,7 +113,7 @@ Last run 2026-11-02: 47/47 as expected (45 passed, 2 known bugs failed as expect
 | ✅ Automated | PSCT007 | Account filter | Sends `accountId=`, shows exactly that account's templates; Clear enabled |
 | ✅ Automated | PSCT008 | Clear | Next request has no `search` / `accountId`; search empty; filter back to All accounts; full summary |
 | ✅ Automated | PSCT009 | Row menu | Update Template, View Document, Delete |
-| 🐞 Bug | PSCT010 🐞 | Hard load | **Expected:** page title "Contract Templates". **Actual:** empty after a hard load |
+| ✅ Automated | PSCT010 | Hard load | Page title "Contract Templates" after a hard load *(was a known bug — title empty — fixed by 2026-12-15)* |
 
 ### Detail
 | Status (2026-11-12) | ID | Title | Expected |
@@ -155,7 +156,7 @@ Last run 2026-11-02: 47/47 as expected (45 passed, 2 known bugs failed as expect
 | Status (2026-11-12) | ID | Title | Expected |
 | --- | --- | --- | --- |
 | ✅ Automated | PSCT028 | Edit line modal | "Edit Contract Template Line"; service shows the line's service and is disabled; Billing Type read-only and filled; description, UOM, price, qty, Bill once, Active from the API; max lengths 1000 / 50; Save Line enabled |
-| ✅ Automated | PSCT029 | Line validation | Empty price → "Unit price is required"; -5 → "Unit price cannot be negative."; empty qty → "Quantity is required"; -1 → "Quantity cannot be less than 0."; Save Line disabled for each, enabled again when restored; nothing sent |
+| ✅ Automated | PSCT029 | Line validation | Empty price → "Unit price is required"; empty qty → "Quantity is required"; -1 qty → "Quantity cannot be less than 0."; Save Line disabled for each, enabled again when restored. Unit Price blocks negatives: typing "-5" leaves "5", ArrowDown from 0 stays 0, no "cannot be negative" error *(changed 2026-12-15; before, -5 was accepted and showed "Unit price cannot be negative.")*; nothing sent |
 | ✅ Automated | PSCT030 | Save Line (mocked) | One PUT `/contracts/{id}/lines/{lineId}` with exactly the edited values + the line's isActive / isBillOnce; toast; modal closes |
 | ✅ Automated | PSCT031 | Edit Cancel | Modal closes; nothing sent |
 | ✅ Automated | PSCT032 | Line Delete + Cancel | "Confirm Delete" / "Are you sure you want to delete this contract template line?"; Cancel keeps all lines; nothing sent |
@@ -186,7 +187,7 @@ Last run 2026-11-02: 47/47 as expected (45 passed, 2 known bugs failed as expect
 ## Known Bugs
 | ID | Bug | Found |
 |----|-----|-------|
-| PSCT010 | Hard load of `/contract-templates` leaves the page title empty (same as PSOR034 / PSAC011) | 2026-10-29 |
+| ~~PSCT010~~ | ~~Hard load of `/contract-templates` leaves the page title empty (same as PSOR034 / PSAC011)~~ — **fixed 2026-12-15** | 2026-10-29 |
 | PSCT026 | Add Contract Template accepts a whitespace-only Name (Add Template enabled) | 2026-10-29 |
 
 ## Observations (not filed as bugs)

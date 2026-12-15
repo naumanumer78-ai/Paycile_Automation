@@ -109,9 +109,9 @@ test('PSCT009 - Verify that a template row menu offers Update Template, View Doc
   await sharedPage.keyboard.press('Escape');
 });
 
-// Known issue (same as Organizations PSOR034 / Account Setup PSAC011).
+// Was a known bug (hard load left the page title blank, same as Organizations PSOR034 / Account Setup
+// PSAC011); fixed in the app by 2026-12-15 (title shown on 3/3 hard loads), so this is a normal check now.
 test('PSCT010 - Verify that a hard load of /contract-templates shows the page title', { tag: ['@regression'] }, async ({ sharedPage }) => {
-  test.fail(true, 'Known bug: hard load renders an empty page title');
   const page = new ContractTemplatesPage(sharedPage);
   await new SuperAdminDashboardPage(sharedPage).switchToOrganization(ORG);
   await page.openByUrl(L.pageUrl);
@@ -393,27 +393,44 @@ test('PSCT028 - Verify that line Edit opens "Edit Contract Template Line" prefil
   await m.getByRole('button', { name: L.cancelButton }).click();
 });
 
-test('PSCT029 - Verify that the line form rejects an empty or negative Unit Price and Quantity', { tag: ['@regression'] }, async ({ sharedPage }) => {
+// Since 2026-12-15 Unit Price blocks the minus sign itself (typing "-5" leaves "5", ArrowDown stops
+// at 0), so a negative price can't be entered and "Unit price cannot be negative." never shows.
+// Quantity still accepts "-1" and reports it.
+test('PSCT029 - Verify that the line form rejects an empty Unit Price or Quantity, blocks a negative Unit Price and rejects a negative Quantity', { tag: ['@regression'] }, async ({ sharedPage }) => {
   const { page } = await openLinesTemplate(sharedPage);
   const writes = await page.interceptContractWrites();
   await page.clickLineAction(0, 'Edit');
   const m = page.modal();
   const save = m.getByRole('button', { name: L.saveLineButton });
+  const price = m.locator(L.lineUnitPrice);
+  const originalPrice = await price.inputValue();
 
   for (const [field, value, error] of [
     [L.lineUnitPrice, '', L.unitPriceRequiredError],
-    [L.lineUnitPrice, '-5', L.unitPriceNegativeError],
     [L.lineQuantity, '', L.quantityRequiredError],
     [L.lineQuantity, '-1', L.quantityNegativeError],
   ]) {
     const original = await m.locator(field).inputValue();
     await m.locator(field).fill(value);
     await m.locator(L.lineDescription).click();
-    await expect(m.getByText(error)).toBeVisible();
+    await expect(m.getByText(error), `${field} = "${value}"`).toBeVisible();
     await expect(save).toBeDisabled();
     await m.locator(field).fill(original);
     await expect(save).toBeEnabled();
   }
+
+  // Unit Price: the minus sign is dropped when typed, and the spinner can't go below 0.
+  await price.fill('');
+  await price.pressSequentially('-5');
+  await expect(price).toHaveValue('5');
+  await price.fill('0');
+  await price.press('ArrowDown');
+  await expect(price).toHaveValue('0');
+  await m.locator(L.lineDescription).click();
+  await expect(m.getByText(L.unitPriceNegativeError)).toHaveCount(0);
+  await price.fill(originalPrice);
+  await expect(save).toBeEnabled();
+
   await m.getByRole('button', { name: L.cancelButton }).click();
   expect(writes).toHaveLength(0);
 });

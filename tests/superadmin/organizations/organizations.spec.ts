@@ -139,11 +139,10 @@ test('PSOR012 - Verify that "Export" shows a "not implemented" toast', { tag: ['
   await organizationsPage.verifyToastContains(OrganizationsLocators.exportNotImplementedToast);
 });
 
-// Confirmed live 2026-10-28: opening /tenants directly (refresh, bookmark, pasted link) loads
-// the table but leaves the <h4> page title and breadcrumb empty; they only fill in after
-// in-app navigation.
+// Was a known bug (confirmed 2026-10-28): opening /tenants directly left the <h4> page title and
+// breadcrumb empty until in-app navigation. Fixed in the app by 2026-12-15 (3/3 hard loads, same fix
+// as Account Setup PSAC011 / Contract Templates PSCT010), so this is a normal check now.
 test('PSOR034 - Verify that the heading and breadcrumb render when /tenants is opened directly', { tag: ['@regression'] }, async ({ sharedPage }) => {
-  test.fail(true, 'Known bug: hard load of /tenants leaves the page heading and breadcrumb blank');
   const organizationsPage = new OrganizationsPage(sharedPage);
   await organizationsPage.openByUrl(OrganizationsLocators.pageUrl);
   await organizationsPage.waitForListLoaded();

@@ -89,20 +89,27 @@ export class PlatformFeeReportPage extends CommonSteps {
   }
 
   // Sets the dates (each change reloads the report by itself) and returns the response for the full range.
-  // Waits for the Start Date reload first: a change made while the report is loading is ignored (PSFR024 bug).
+  // A change made while the report is loading is ignored (PSFR024 bug), and the page stays busy a little
+  // after each response, so each date is re-entered until its reload happens.
   async loadRange(start: string, end: string): Promise<Response> {
-    const startReload = this.waitForReport();
-    await this.page.locator(L.startDate).fill(start);
-    await startReload;
+    await this.enterDate(L.startDate, start, url => new URL(url).searchParams.get('FromUtc') === `${start}T00:00:00.000Z`);
     await this.waitForTime(500);
-    // The page can stay busy a little after the response, so re-enter End Date until it takes.
+    const r = await this.enterDate(L.endDate, end, url => this.isRange(url, start, end));
+    await this.waitForTime(500);
+    return r;
+  }
+
+  // Fills a date field until the page makes a report request matching `wanted`. The field is cleared
+  // first (no request: the date is required) so a retry is a real change even when an ignored attempt
+  // already left the same value in the field.
+  private async enterDate(selector: string, value: string, wanted: (url: string) => boolean): Promise<Response> {
     let r!: Response;
     await expect(async () => {
-      const response = this.page.waitForResponse(x => new URL(x.url()).pathname.endsWith(L.reportApi) && this.isRange(x.url(), start, end), { timeout: 8000 });
-      await this.page.locator(L.endDate).fill(end);
+      const response = this.page.waitForResponse(x => new URL(x.url()).pathname.endsWith(L.reportApi) && wanted(x.url()), { timeout: 8000 });
+      await this.page.locator(selector).fill('');
+      await this.page.locator(selector).fill(value);
       r = await response;
     }).toPass({ timeout: this.timeout_large });
-    await this.waitForTime(500);
     return r;
   }
 

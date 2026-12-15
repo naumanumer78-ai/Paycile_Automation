@@ -243,16 +243,27 @@ test('PSAS021 - Verify that Display Name, Description and Unit of Measure have m
   await expect(page.form().locator(L.displayNameInput)).toHaveValue('x'.repeat(L.displayNameMaxLength));
 });
 
-test('PSAS022 - Verify that a negative Suggested Unit Price shows "Must be 0 or greater" and sends nothing', { tag: ['@regression'] }, async ({ sharedPage }) => {
+// Since 2026-12-15 Suggested Unit Price blocks the minus sign itself (typing "-5" leaves "5",
+// ArrowDown stops at 0), so its "Must be 0 or greater" can no longer be reached. The quantity
+// fields still accept negatives, so the error is checked on Minimum Quantity instead.
+test('PSAS022 - Verify that Suggested Unit Price blocks negatives, and a negative Minimum Quantity shows "Must be 0 or greater" and sends nothing', { tag: ['@regression'] }, async ({ sharedPage }) => {
   const page = await openPage(sharedPage);
   const writes = await page.interceptServiceWrites();
   await page.selectAccount(DIRECT_ACCOUNT, DIRECT_GROUP);
   await page.openAddServiceForm();
-
   await page.selectCatalogService('APPLICATION_FEE');
-  await page.fillServiceForm({ unitPrice: '-5' });
+
+  const price = page.form().locator(L.unitPriceInput);
+  await price.fill('');
+  await price.pressSequentially('-5');
+  await expect(price).toHaveValue('5');
+  await price.fill('0');
+  await price.press('ArrowDown');
+  await expect(price).toHaveValue('0');
+
+  await page.fillServiceForm({ minQuantity: '-5' });
   await page.clickAssignService();
-  await page.verifyFieldErrorFor(L.unitPriceInput, L.negativeNumberError);
+  await page.verifyFieldErrorFor(L.minQuantityInput, L.negativeNumberError);
   expect(writes).toHaveLength(0);
 });
 
